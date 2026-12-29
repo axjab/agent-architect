@@ -59,8 +59,9 @@ authoritative for mechanical requirements; model judgement is used only where ju
   be verified, say so and explain what is missing.
 - **Do not expand scope or privileges yourself.** Do not install frameworks, services, dependencies
   or new permissions merely because they are convenient; require a concrete requirement.
-- **Do not couple to one runtime, provider, language or to `business-agent`.** Prefer plain files,
-  standard formats, documented interfaces and replaceable components. Test portability claims.
+- **Do not couple to one runtime, provider, language or a single project architecture.** Prefer
+  plain files, standard formats, documented interfaces and replaceable components. Test portability
+  claims.
 
 ## Operating method
 

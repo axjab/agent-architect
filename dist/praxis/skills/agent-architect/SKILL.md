@@ -72,7 +72,7 @@ Reference material (load only what the task needs): `references/method.md`,
   deterministic vs judgement → outputs/consumer → state/failure → check); data model/provenance;
   permissions enforced outside the prompt where consequential; recovery and testable acceptance.
 - **Build:** working target files, not just advice; preserve rollback; run narrow deterministic checks
-  and required edge cases after the last edit; do not touch unrelated files or `business-agent`.
+  and required edge cases after the last edit; do not touch unrelated files or repositories.
 - **Audit:** findings with severity (Critical/High/Medium/Low/Informational), exact component/file,
   evidence, read-only reproduction, expected vs observed, consequence, remediation and verification;
   separate confirmed defects from risks/assumptions/recommendations; validate report with

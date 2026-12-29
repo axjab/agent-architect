@@ -22,7 +22,7 @@ just test
 To start a project record in the private data root:
 
 ```bash
-just new-project northstar-notes --target /path/to/target-repo
+just new-project northstar-notes /path/to/target-repo
 ```
 
 Keep private project data and secrets outside this repository. `ARCHITECT_DATA_DIR` is for
@@ -63,7 +63,7 @@ replacement under `dist/praxis/skills/agent-architect/`; `just export-skill --ch
 | `just check` | Validate contracts, modes, references, templates, research register, eval coverage and package drift |
 | `just test` | Run deterministic unit/integration tests |
 | `just scan <target>` | Read-only mechanical inventory/finding scan of a target repository |
-| `just new-project <slug> --target <path>` | Create a project state scaffold under `$ARCHITECT_DATA_DIR` |
+| `just new-project <slug> <target>` | Create a project state scaffold under `$ARCHITECT_DATA_DIR` |
 | `just export-skill` / `just export-skill --check` | Generate or verify the installable skill and Praxis distribution |
 | `just evals` | Run deterministic eval-fixture checks and summarize |
 | `just validate-audit <report>` | Check an audit report against the required finding format |

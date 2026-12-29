@@ -84,6 +84,18 @@ class AgentArchitectTests(unittest.TestCase):
             for finding in result["findings"]:
                 self.assertNotIn(key, finding["evidence"])
 
+    def test_scan_redacts_secret_in_path_component(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "AGENTS.md").write_text("# fixture\n", encoding="utf-8")
+            key = "AKIAIOSFODNN7EXAMPLE"
+            (root / "run.sh").write_text(f"cp ~/{key} /srv/x\n", encoding="utf-8")
+            result = scan.scan_target(root)
+            encoded = json.dumps(result)
+            self.assertNotIn(key, encoded)
+            paths = [p for item in result.get("hardcoded_paths", []) for p in item.get("paths", [])]
+            self.assertIn("<redacted-secret-path>", paths)
+
     def test_scan_reports_secrets_in_secrets_and_local_dirs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -193,6 +205,9 @@ x
             result = run_script("init_data.py", env=env)
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse((Path(tmp) / "CONTEXT.md").exists())
+            project = run_script("init_data.py", "--project", "demo", "--target", str(REPO), env=env)
+            self.assertNotEqual(project.returncode, 0)
+            self.assertFalse((Path(tmp) / "projects").exists())
 
     def test_snapshot_refuses_unmarked_and_handles_nested_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

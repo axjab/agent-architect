@@ -53,7 +53,7 @@ formatting friction/poka-yoke parameters (`R-004`). Concrete rules:
 
 ## Evidence boundary
 
-Research and `business-agent` experience support outcome-first, simple composable architectures,
+Research and role-agent case-study experience support outcome-first, simple composable architectures,
 deliberate ACI, explicit state/contracts and deterministic gates. They do not prove that one runtime,
 framework or multi-agent design is universally better. Validate the selected architecture on the
 actual mission and environment.

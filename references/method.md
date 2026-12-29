@@ -1,7 +1,7 @@
 # Agent engineering method
 
-This is the reusable method behind Agent Architect. It is grounded in the `business-agent` case
-study (`research/forensic-reconstruction.md`) and verified research (`research/register.json`).
+This is the reusable method behind Agent Architect. It is grounded in the role-agent case study
+(maintained in the standalone repository) and verified research (`research/register.json`).
 
 ## Outcome-first discovery
 

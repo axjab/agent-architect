@@ -43,7 +43,8 @@ Write a date-stamped model decision record (model/provider/version, task, eval e
 retention terms, limits, reviewer). Re-evaluate on provider/runtime/model change, new observed
 failures, pricing/terms changes or when the review date arrives. Switching models must not require
 data migration: canonical state stays in files/standard formats and is verified by the regression
-suite. See `references/portability.md`, `templates/model-selection.md`, `evals/results/`.
+suite. See `references/portability.md`, `templates/model-selection.md`; record results in the
+standalone repository's evaluation results (not bundled in this skill package).
 
 ## Anti-patterns
 

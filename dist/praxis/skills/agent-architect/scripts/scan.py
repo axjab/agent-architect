@@ -112,12 +112,16 @@ def scan_target(target: Path) -> dict:
         for lineno, line in enumerate(text.splitlines(), start=1):
             matched_paths = A.hardcoded_path_findings(line)
             if matched_paths:
-                # Never echo the whole line: it may also contain a credential or other secret.
-                hardcoded.append({"file": rel, "line": lineno, "paths": matched_paths})
+                # Never echo the whole line or a secret embedded as a path component.
+                safe_paths = [
+                    "<redacted-secret-path>" if A.secret_findings(token) else token
+                    for token in matched_paths
+                ]
+                hardcoded.append({"file": rel, "line": lineno, "paths": safe_paths})
                 findings.append({
                     "code": "hardcoded_path",
                     "severity": "medium",
-                    "evidence": f"{rel}:{lineno}: hardcoded path(s) {', '.join(matched_paths)}",
+                    "evidence": f"{rel}:{lineno}: hardcoded path(s) {', '.join(safe_paths)}",
                 })
 
     scripts_dir = target / "scripts"

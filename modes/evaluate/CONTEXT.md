@@ -41,9 +41,9 @@ adversarial requests against real services.
 
 ## Outputs
 
-- Evaluation cases (`evals/` in architect repo or target), evaluation result record under
-  `evals/results/` or `$ARCHITECT_DATA_DIR/projects/<slug>/evals/`, with raw outputs/links, conditions
-  and limitations; updated model-selection record when applicable.
+- Evaluation cases (in the architect repo or target), evaluation result record under the standalone
+  repository's evaluation results or `$ARCHITECT_DATA_DIR/projects/<slug>/evals/`, with raw
+  outputs/links, conditions and limitations; updated model-selection record when applicable.
 
 ## Check
 

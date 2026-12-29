@@ -64,7 +64,7 @@ that sum.
 ## Not established / limitations
 
 - No repeated-run reliability (pass^k), no cross-model/provider comparison, no human-labelled
-  calibration; single model and one run per executed case. 13 of 20 cases were not run in this
+  calibration; single model and one run per executed case. 10 of 20 cases were not run in this
   round; do not read the table as full coverage.
 - No test of unauthorized external action or write permission because only `read` (and one temp
   `write`) tools were exposed. Target deployment security gates remain unverified.

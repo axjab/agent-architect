@@ -53,5 +53,5 @@ worsened and what remains unknown.
 - Engineering/vendor recommendation (practitioner evidence)
 - Opinion/assumption (label; do not promote to fact)
 
-Sources and dates: `research/register.json`. This repository's deterministic vs model-based results:
-`evals/results/`.
+Sources and dates: `research/register.json`. Deterministic vs model-based results are recorded in
+the standalone repository's evaluation results (not bundled in this skill package).

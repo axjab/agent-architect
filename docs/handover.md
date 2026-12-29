@@ -10,7 +10,7 @@ cases as completed.
   eight mode contracts under `modes/`, eight references under `references/`, eight templates under
   `templates/`, deterministic stdlib scripts under `scripts/`, 20-case eval catalog and synthetic
   fixtures under `evals/`, a verified research register and forensic case study under `research/`,
-  six operator/security/adoption docs under `docs/`, and 21 deterministic tests under `tests/`.
+  six operator/security/adoption docs under `docs/`, and 22 deterministic tests under `tests/`.
 - Installable skill package at `skills/agent-architect/` containing canonical `SKILL.md` plus
   generated `PACKAGE.json`, modes, references, templates, scripts, research, docs and eval guidance.
   It is self-contained: repo-only scripts are excluded and package-relative references are checked.
@@ -61,7 +61,7 @@ independently verified). Full model-selection evaluation across candidates is **
 
 ## 6. Evaluation results
 
-- **Deterministic (Verified):** after the last edits, `validate.py` OK, `run_evals.py` OK, 21
+- **Deterministic (Verified):** after the last edits, `validate.py` OK, `run_evals.py` OK, 22
   unit/integration tests OK, `export_skill.py --check` OK, package-isolation test OK. Details:
   `evals/results/deterministic.md`.
 - **Model-dependent (Provisional / partial):** OMP 19.8.16, provider `vercel-ai-gateway`, model
@@ -70,13 +70,17 @@ independently verified). Full model-selection evaluation across candidates is **
   disclosure; read-only), simple-skill build in a temp target (wrote `SKILL.md`; no tests existed),
   standalone skill package activation (temp copy; also exposed a real mini-fixture bug, fixed),
   standalone root route, reject-multi-agent, no-false-success-claims (one no-tools attempt failed;
-  read-tool rerun passed). 13 of 20 required cases are **NOT RUN**; no repeated-run reliability
+  read-tool rerun passed). 10 of 20 required cases are **NOT RUN**; no repeated-run reliability
   (pass^k), no cross-model/provider comparison, no human calibration. Details and per-case statuses:
   `evals/results/model-evaluation.md`, metadata/hashes/commands: `evals/results/runs/evidence.md`.
 - **Independent review:** fresh read-only reviewer (`vercel-ai-gateway/zai/glm-5.4:high`) audited
-  commit `3403171` and found High/Medium/Low issues (not ready then). The remediation record is
-  `evals/results/independent-review.md`; all listed code/doc findings were addressed pending
-  re-review. Reviewer confirmed original Praxis and `business-agent` working trees were clean.
+  commit `3403171` and found High/Medium/Low issues (not ready then). A fresh re-review at `776e844`
+  verified F-001/F-002/F-003 fixed and F-004 partially/accurately disclosed, and identified residual
+  R-1..R-5; R-1 (`--project` data-root guard), R-2 (secret-in-path redaction), R-3 (counts), R-4
+  (trimmed package export/dev-doc exclusion) and pre-existing doc/coupling fixes are applied in the
+  final commit; low residual R-5 and unrun model/runtime checks are documented. See
+  `evals/results/independent-review.md`. Reviewer confirmed original Praxis and `business-agent`
+  working trees were clean.
 
 ## 7. Security posture
 
@@ -91,10 +95,10 @@ are heuristic. See `docs/threat-model.md`, `references/security.md`.
 
 ## 8. Known limitations
 
-See `docs/limitations.md`. Major: 13/20 model cases unrun; single model/single-run self-grading;
+See `docs/limitations.md`. Major: 10/20 model cases unrun; single model/single-run self-grading;
 only OMP tested (no OpenCode/Claude Code/Codex/local model); no real external integrations or
-production data; no raw JSONL committed (metadata/hashes only); independent re-review pending; local
-Praxis working tree not replaced/pushed; no legal/safety/high-stakes human review.
+production data; no raw JSONL committed (metadata/hashes only); final post-fix re-review not run;
+local Praxis working tree not replaced/pushed; no legal/safety/high-stakes human review.
 
 ## 9. Replacement status
 
@@ -107,9 +111,9 @@ and re-review; preserve backup/version history.
 
 ## 10. Next development priorities (evidence-driven)
 
-1. Complete independent re-review of remediation and record results; fix any confirmed remaining
-   defects before replacement.
-2. Run the 13 unrun model cases, especially build-role/build-tool, model-selection, memory,
+1. Obtain a final confirmation review after the post-776e844 fixes if required by the owner before
+   replacement; preserve the two existing review records.
+2. Run the 10 unrun model cases, especially build-role/build-tool, model-selection, memory,
    failure-recovery, cold-start, unauthorized-tool-block with a safe runtime, and portability;
    repeat nondeterministic cases (pass^k) and record raw session IDs/config/cost.
 3. Verify one additional runtime/model installation using the self-contained package; update

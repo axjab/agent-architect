@@ -14,21 +14,22 @@ research.
 - [x] Canonical modes (8), references (8), templates (8), scripts, skill entry and generated skill /
   Praxis packages.
 - [x] Deterministic validators, scanner, package-isolation/drift checks, data-root guards, atomic
-  writes, snapshot/restore, audit-format validation and 21 tests.
+  writes, snapshot/restore, audit-format validation and 22 tests.
 - [x] Synthetic fixtures, 20-case eval catalog and deterministic eval harness.
-- [x] Preliminary model-based evaluation on OMP/DeepSeek (7 cases + build; 13 NOT RUN, honest
-  limitations recorded; metadata/hashes in `evals/results/runs/evidence.md`).
+- [x] Preliminary model-based evaluation on OMP/DeepSeek (10 of 20 cases have recorded evidence;
+  10 NOT RUN; honest limitations recorded; metadata/hashes in `evals/results/runs/evidence.md`).
 - [x] Initial independent review completed; remediation applied (see
   `evals/results/independent-review.md`).
-- [ ] Independent re-review of remediation and record results.
+- [x] Independent re-review at `776e844` and post-review remediation (see
+  `evals/results/independent-review.md`); final confirmation review not run.
 - [x] Prepared Praxis replacement distribution and temporary replacement/rollback rehearsal;
   original Praxis preserved (not applied/pushed).
 - [x] Operator guide, handover, limitations, threat model, architecture and replacement docs.
 
 ## Next priorities (evidence-driven only)
 
-1. Obtain independent re-review of remediation; fix confirmed high/medium findings.
-2. Run remaining 13 model cases (build role/tool agents, model selection, memory, failure recovery,
+1. Obtain a final confirmation review of the post-`776e844` fixes if required by the owner.
+2. Run remaining 10 model cases (build role/tool agents, model selection, memory, failure recovery,
    cold start, unauthorized-tool-block, portability) and repeated-run reliability (pass^k); record
    raw session IDs/costs/conditions and failures.
 3. Verify one additional runtime/model installation from the self-contained package; update

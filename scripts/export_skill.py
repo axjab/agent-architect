@@ -15,8 +15,12 @@ import archlib as A
 def exportable(rel: str) -> bool:
     if rel in A.REPO_ONLY_SCRIPTS:
         return False
-    if rel.startswith("evals/fixtures/"):
-        return False
+    if rel.startswith("research/"):
+        return rel == "research/register.json"
+    if rel.startswith("docs/"):
+        return rel in {"docs/operator-guide.md", "docs/threat-model.md"}
+    if rel.startswith("evals/"):
+        return rel == "evals/rubric.md"
     return True
 
 
@@ -55,10 +59,11 @@ def package_files(package: Path) -> dict[str, str]:
 def check_package_references(package: Path, label: str) -> list[str]:
     errors: list[str] = []
     scan_paths = [package / "SKILL.md"]
-    for dirname in ("modes", "references", "templates"):
+    for dirname in ("modes", "references", "templates", "docs", "research", "evals"):
         base = package / dirname
         if base.is_dir():
             scan_paths.extend(sorted(base.rglob("*.md")))
+    scan_paths = sorted({p for p in scan_paths if p.is_file()})
     for path in scan_paths:
         if not path.is_file():
             continue

@@ -19,14 +19,16 @@ latest run records. Do not infer unlisted capabilities from file presence alone.
 
 - Deterministic mechanics do not prove skill activation, model judgement quality, or real-world
   agent-building effectiveness. Preliminary OMP/DeepSeek single-run results are recorded in
-  `evals/results/model-evaluation.md`; 13 of 20 required cases are NOT RUN and per-case status is
+  `evals/results/model-evaluation.md`; 10 of 20 required cases are NOT RUN and per-case status is
   listed there.
 - The available runtime/model was used only for the cases recorded there. Do not extrapolate a
   single run or a sample to universal reliability. Repeated-run reliability (pass^k) and
   cross-model/provider comparison are NOT established.
 - Model-as-judge results are not ground truth; calibration against human-labelled examples and an
   independent reviewer is required for high-stakes tasks. An independent reviewer audited commit
-  `3403171`; remediation is recorded in `evals/results/independent-review.md`; re-review is pending.
+  `3403171`; remediation and the independent re-review at `776e844` are recorded in
+  `evals/results/independent-review.md`; post-re-review fixes are in the final commit and a final
+  confirmation review has not been run.
 
 ## Runtime, installation and portability
 

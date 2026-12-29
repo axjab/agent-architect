@@ -26,11 +26,11 @@ python3 scripts/doctor.py --quiet
   - audit validator accepts good and rejects bad (16 errors)
   - skill package and Praxis distribution match canonical resources
   - deterministic eval suite passed
-- `unittest`: 21 tests passed (`OK` in 20.483s) covering validation, read-only scan, seeded defects,
+- `unittest`: 22 tests passed (`OK` in 28.176s) covering validation, read-only scan, seeded defects,
   miniature clean fixture, audit validator scoping/title/sections, export parity, package isolation/
   reference resolution, negative drift detection, secret redaction/pattern probes, data-root guards,
   nested-repo snapshot error, project scaffold, snapshot/restore, missing-mode-section validation,
-  eval template/catalog contract, doctor and run-evals.
+  eval template/catalog contract, doctor and run-evals, plus project-path data-root guard.
 - Private data-root smoke: `init_data.py` created the private data-root scaffold and a project
   state; `snapshot.py` recorded `553bc97`; `restore_check.py` restored 4 files and verified
   required state. (Private path is machine-specific and not committed to the repo.)

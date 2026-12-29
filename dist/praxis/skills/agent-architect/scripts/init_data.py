@@ -67,7 +67,7 @@ def create_project(slug: str, target: str, force: bool = False) -> int:
         print("Project slug must be lowercase letters, digits and hyphens (max 64).", file=sys.stderr)
         return 2
     data = A.data_dir()
-    if not data.is_dir():
+    if not (data / "CONTEXT.md").is_file():
         rc = create_root(force=force)
         if rc != 0:
             return rc

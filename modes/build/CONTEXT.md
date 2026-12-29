@@ -11,8 +11,8 @@ implementation was requested.
 - Reference: `references/architecture.md`, `references/memory.md`, `references/security.md`,
   `templates/mode-context.md`, `research/register.json`.
 
-Do NOT load: unrelated repositories, private production data or secrets; never modify `business-agent`
-or other projects unless explicitly targeted and authorized.
+Do NOT load: unrelated repositories, private production data or secrets; never modify unrelated
+repositories or projects unless explicitly targeted and authorized.
 
 ## Process
 

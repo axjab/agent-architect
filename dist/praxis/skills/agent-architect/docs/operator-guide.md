@@ -11,10 +11,14 @@ just check
 just test
 ```
 
-Requirements: Python 3.10+ (3.13 tested), Git; `just` recommended; an agent runtime that reads
-`AGENTS.md` (OMP is the reference tested runtime; other runtimes are untested unless recorded in
-`docs/handover.md`). No database, framework, external service or API key is required for the
-repository's deterministic checks.
+Note: `just` recipes and repository-only validation/export tools are available in the standalone
+repository; an installed skill package provides `SKILL.md`, resources and the bundled `scripts/`
+for target work, not the development `justfile`.
+
+Requirements: Python 3.10.12+ (3.13 tested), Git; `just` recommended; an agent runtime that reads
+`AGENTS.md` (OMP is the reference tested runtime; other runtimes are untested unless recorded in the
+standalone repository's handover). No database, framework, external service or API key is required
+for the repository's deterministic checks.
 
 Keep private project state and secrets outside the repository. Never commit `ARCHITECT_DATA_DIR`
 or place API keys in tracked files. `just snapshot`/`just restore-check` exercise local git backup
@@ -23,7 +27,7 @@ and clean-copy recovery of private state.
 ## Start a project
 
 ```bash
-just new-project my-agent --target /absolute/or/relative/path/to/target-repo
+just new-project my-agent /absolute/or/relative/path/to/target-repo
 ```
 
 This creates `$ARCHITECT_DATA_DIR/projects/my-agent/state.md` plus decision/research/eval folders.
@@ -45,18 +49,18 @@ directly without a mode.
 
 ## Invoke the installable skill
 
-Install `skills/agent-architect/` (self-contained: `SKILL.md`, `PACKAGE.json`, `modes/`,
+Install the self-contained skill package (`SKILL.md`, `PACKAGE.json`, `modes/`,
 `references/`, `templates/`, `scripts/`) into a runtime with Agent Skills support. Invoke
 `/agent-architect` in a session targeting another repository. The skill works independently of this
 repository and must not assume the target is the current directory. For OMP smoke-testing:
 
 ```bash
-omp --skill /path/to/agent-architect/skills/agent-architect/SKILL.md \
+omp --skill /path/to/installed-skill/SKILL.md \
     --cwd /path/to/target-repo -p "Use /agent-architect to audit this repository read-only."
 ```
 
-Tested invocation commands and their actual results are recorded in `evals/results/` and
-`docs/handover.md`; do not claim a runtime tested until recorded.
+Tested invocation commands and their actual results are recorded in the standalone repository's
+evaluation results and handover; do not claim a runtime tested until recorded.
 
 ## Common commands
 
@@ -106,7 +110,7 @@ claims of compatibility.
 ## Troubleshooting and recovery
 
 - `just check` fails: read each `FAIL:`; run `just export-skill` after canonical edits; do not edit
-  generated copies beside `skills/agent-architect/SKILL.md` by hand.
+  generated copies beside `SKILL.md` by hand.
 - Scan fails/empty: pass an explicit existing target path; `scan.py` is read-only.
 - Data root missing: `just init-data`; for an existing project do not overwrite—read
   `projects/<slug>/state.md` and `checkpoint.md`.

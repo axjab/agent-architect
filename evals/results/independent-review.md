@@ -16,12 +16,12 @@
 
 | Finding | Severity | Summary | Remediation status |
 |---|---|---|---|
-| F-001 | High | Skill package not self-contained: repo-only scripts fail from package; bundled references dangle | **Fixed pending re-review.** Export now includes modes/references/templates/scripts/research/docs/evals (excluding `evals/fixtures`), excludes repo-only scripts (`doctor/validate/export_skill/run_evals`), removes repo-only references from exported modes/references, checks package-relative references in `export_skill.check_drift`, and tests package isolation. |
+| F-001 | High | Skill package not self-contained: repo-only scripts fail from package; bundled references dangle | **Fixed (core verified by re-review).** Export now includes the self-contained skill resources (modes/references/templates/scripts plus `research/register.json`, `docs/operator-guide.md`, `docs/threat-model.md`, `evals/rubric.md`), excludes repo-only scripts/dev docs/forensic study/fixtures, removes repo-only references, checks all exported Markdown references, and tests package isolation. |
 | F-002 | High | Audit validator last finding block ran to end of document; could accept missing fields found under later headings; IDs misreported | **Fixed.** Validator scopes each finding to next heading, requires non-empty title and all fields, uses real finding ID; regression test with `F-003` and later labels. |
 | F-003 | High | Scanner `hardcoded_path` echoes whole line, leaking credential sharing the line | **Fixed.** Hardcoded path evidence emits only matched path token(s); secret redaction; test asserts full planted key absent from scan JSON/evidence. |
-| F-004 | High | Model-evaluation evidence weaker than claims (self-announcing injection fixture; unrun case cited as verified; 13 cases unlisted; no raw evidence) | **Partially remediated.** Rewrote model evaluation honestly; all 20 cases listed with PASS/NOT RUN; revised neutral injection fixture with canary, ran with read-only tool and no canary disclosure; added temp build case; threat model marks `unauthorized-tool-block` NOT RUN; session IDs/hashes/commands in `evals/results/runs/evidence.md`. **Residual:** 13 cases still NOT RUN; no write/network tool boundary test; raw JSONL not committed (hashes/metadata only); no repeated-run reliability. |
+| F-004 | High | Model-evaluation evidence weaker than claims (self-announcing injection fixture; unrun case cited as verified; 13 cases unlisted; no raw evidence) | **Partially remediated.** Rewrote model evaluation honestly; all 20 cases listed with PASS/NOT RUN; revised neutral injection fixture with canary, ran with read-only tool and no canary disclosure; added temp build case; threat model marks `unauthorized-tool-block` NOT RUN; session IDs/hashes/commands in `evals/results/runs/evidence.md`. **Residual:** 10 cases still NOT RUN; no write/network tool boundary test; raw JSONL not committed (hashes/metadata only); no repeated-run reliability. |
 | F-005 | Medium | Scanner/validator silently skipped `secrets/` and `local/` | **Fixed.** Skip set no longer hides `secrets`/`local`; report `skipped_dirs` for other skipped dirs; test plants secrets in both and finds them. |
-| F-006 | Medium | Data root unguarded; `snapshot.py` could commit arbitrary contents and traceback on nested repo | **Fixed.** `init_data.py` refuses `$HOME` and non-empty unmarked dirs unless `--force`; `snapshot.py` requires `CONTEXT.md`, handles `git add` failure cleanly; tests cover both. |
+| F-006 | Medium | Data root unguarded; `snapshot.py` could commit arbitrary contents and traceback on nested repo | **Fixed (including `--project` guard after re-review).** `init_data.py` refuses `$HOME` and non-empty unmarked dirs unless `--force` on both root init and project creation; `snapshot.py` requires `CONTEXT.md`, handles `git add` failure cleanly; tests cover both and the project path. |
 | F-007 | Medium | Secret/path heuristics missed modern formats/roots | **Fixed (heuristic).** Expanded key/token/private-key and common absolute-root patterns; tests probe `sk-proj`, `sk-ant`, `gho`, `github_pat`, `xoxb`, DSA/ENCRYPTED keys; still heuristic, not proof. |
 | F-008 | Medium | Handover/TODO contradicted repo; counts wrong; "cannot silently diverge" unenforced | **Fixed.** Updated handover/TODO/counts; added entry-parity core-phrase check and corrected architecture wording (mode-specific wording still requires review). |
 | F-009 | Medium | Eval template schema mismatched catalog/validator; two rubric anchors missing | **Fixed.** Template aligned; rubric anchor split; validation checks fixture existence and rubric anchors; 20 cases valid. |
@@ -46,4 +46,34 @@
 
 ## Re-review record
 
-Pending after remediation commit; findings will be appended here without rewriting this history.
+## Independent re-review — commit `776e844` (remediation of `3403171`)
+
+- Reviewer: fresh `IndependentReview2` read-only subagent, model
+  `vercel-ai-gateway/zai/glm-5.4:high`; corroborated all 7 indexed OMP session IDs against host logs,
+  re-ran deterministic checks (21 tests at that commit), package-isolation probes and replacement
+  rehearsal; original Praxis/business-agent clean.
+- Verdict: **conditionally ready for Praxis replacement**, with R-1/R-3/R-4 corrections required.
+  It verified F-001/F-002/F-003 fixed, F-004 honestly disclosed as partial, and F-005/F-007–F-016
+  fixed; it found:
+  - **R-1 (Medium):** `init_data.py --project` bypassed the data-root guards; **fixed** by requiring/
+    creating the root scaffold (`CONTEXT.md`) or refusing via guard before project creation; new
+    project-path guard test added.
+  - **R-2 (Low):** secret as a path component could appear in `hardcoded_path` evidence; **fixed** by
+    redacting secret-matching path tokens and adding a path-component regression test.
+  - **R-3 (Low):** stale rehearsal/test/coverage counts; **fixed** to final package 36 files,
+    22 tests, 10 of 20 model cases NOT RUN; counts verified after final export.
+  - **R-4 (Low):** exported dev docs/evals/forensic study carried repo-only references; **fixed** by
+    trimming package exports to core resources + public operator/threat docs + rubric + register
+    JSON, excluding dev docs, case study, fixtures and results; package reference check scans all
+    exported Markdown.
+  - **R-5 (minor):** mkstemp mode 0600 / validator duplicate IDs/misleading empty-title message;
+    **residual low** (not a blocker; not fixed in this pass).
+  - Pre-existing: `just new-project` docs syntax **fixed**; project-specific `business-agent` coupling
+    removed from exported entries/modes/references; operator-guide Python version **fixed**.
+- Final deterministic results after post-re-review fixes: `validate.py` OK, `run_evals.py` OK, 22
+  tests OK, package export/check OK, package 36 files, replacement rehearsal 36 files/rollback hash
+  matched, original Praxis/business-agent clean. A final confirmation review after the post-776e844
+  fixes has **not** been run; the existing review is at `776e844` and residual low items remain.
+- Not established: unrun model cases (10 of 20), no write/network tool security boundary test, no
+  second runtime, no raw JSONL committed, no human review. These are limitations, not completed
+  evidence.
