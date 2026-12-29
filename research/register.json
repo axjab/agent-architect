@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "checked_on": "2026-12-29",
+  "policy": "Primary/peer-reviewed sources and official guidance preferred; vendor guidance and engineering opinion are labelled and not treated as empirical proof. Claims are checked against the cited source; limitations and date are recorded. No source is a universal mandate.",
+  "sources": [
+    {
+      "id": "R-001",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "publisher": "Yao et al. / ICLR 2023",
+      "url": "https://arxiv.org/abs/2210.03629",
+      "date": "2022-10-06 (revised 2023-03-10)",
+      "checked_at": "2026-12-29",
+      "evidence_type": "peer-reviewed empirical research",
+      "adopted_practice": "Interleave reasoning with actions grounded in environment observations; feed tool/environment results back and verify before concluding. Do not require a ReAct loop when a deterministic workflow or single call suffices.",
+      "limitations": "Evaluated on specific language/decision benchmarks; results depend on model and prompt scaffolding; not proof of long-horizon reliability."
+    },
+    {
+      "id": "R-002",
+      "title": "Building effective agents",
+      "publisher": "Anthropic Engineering",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "date": "2024-12-19",
+      "checked_at": "2026-12-29",
+      "evidence_type": "engineering guidance from practitioner experience",
+      "adopted_practice": "Start with the simplest solution; distinguish workflows from agents; add complexity only when it measurably improves outcomes; keep design transparent and test in sandboxed environments. Anthropic notes the tooling landscape has changed since 2024, so re-check current specifics.",
+      "limitations": "Vendor engineering perspective, not an independent controlled study; patterns are descriptive and may need adaptation to current models/runtimes."
+    },
+    {
+      "id": "R-003",
+      "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
+      "publisher": "Yang et al. / NeurIPS 2024",
+      "url": "https://arxiv.org/abs/2405.15793",
+      "date": "2024-05-06 (revised 2024-11-11)",
+      "checked_at": "2026-12-29",
+      "evidence_type": "peer-reviewed empirical research",
+      "adopted_practice": "Design the agent-computer interface deliberately: clear tool feedback, constrained actions and reduced error-prone formats materially affect task success. Evaluate tools and trajectories, not only final text.",
+      "limitations": "Focused on software-engineering tasks/SWE-bench; results depend on model and harness; interface choices are not universal."
+    },
+    {
+      "id": "R-004",
+      "title": "Building effective agents — Appendix 2: Prompt engineering your tools",
+      "publisher": "Anthropic Engineering (section of R-002)",
+      "url": "https://www.anthropic.com/research/building-effective-agents",
+      "date": "2024-12-19",
+      "checked_at": "2026-12-29",
+      "evidence_type": "engineering guidance",
+      "adopted_practice": "Give tools clear names, examples, edge cases and boundaries; minimize formatting/escaping friction; use poka-yoke inputs; test how models actually use tools and iterate.",
+      "limitations": "Guidance based on practitioner experience; same source as R-002; model/tool behavior changes over time."
+    },
+    {
+      "id": "R-005",
+      "title": "Measuring AI Ability to Complete Long Software Tasks (time-horizon methodology)",
+      "publisher": "METR",
+      "url": "https://arxiv.org/abs/2503.14499",
+      "date": "2025-03-19 (arXiv; later methodology updates 2026)",
+      "checked_at": "2026-12-29",
+      "evidence_type": "empirical benchmark methodology",
+      "adopted_practice": "Evaluate reliability relative to task length/horizon, not only headline capability; report task-level reliability and repeated-run consistency; scope claims to the benchmark/task type.",
+      "limitations": "Software/agent task benchmark; human-time estimates and extrapolations have assumptions; does not establish reliability for arbitrary domains or production deployment."
+    },
+    {
+      "id": "R-006",
+      "title": "tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
+      "publisher": "Yao et al. / arXiv:2406.12045",
+      "url": "https://arxiv.org/html/2406.12045",
+      "date": "2024-06-17",
+      "checked_at": "2026-12-29",
+      "evidence_type": "peer-reviewed/empirical benchmark",
+      "adopted_practice": "Evaluate tool-agent-user interaction including domain rules; measure repeated-trial reliability (pass^k) rather than only pass@1; include rule-following and stateful consistency.",
+      "limitations": "Selected domains/simulated users and databases; benchmark success is not deployment success; test design has constraints."
+    },
+    {
+      "id": "R-007",
+      "title": "AgentBench: Evaluating LLMs as Agents",
+      "publisher": "Liu et al. / ICLR 2024",
+      "url": "https://arxiv.org/abs/2308.03688",
+      "date": "2023-08-07 (ICLR 2024)",
+      "checked_at": "2026-12-29",
+      "evidence_type": "peer-reviewed empirical benchmark",
+      "adopted_practice": "Evaluate across multiple interactive environments; long-horizon reasoning/tool use can diverge from static QA benchmarks; use representative environment tasks and inspect failures.",
+      "limitations": "Multi-environment benchmark with static/evaluated setups; scores vary with harness/model and do not prove open-ended real-world performance."
+    },
+    {
+      "id": "R-008",
+      "title": "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+      "publisher": "Zhou et al. / arXiv:2307.13854",
+      "url": "https://arxiv.org/abs/2307.13854",
+      "date": "2023-07-25 (revised 2024-04-16)",
+      "checked_at": "2026-12-29",
+      "evidence_type": "peer-reviewed/empirical benchmark",
+      "adopted_practice": "Use realistic environments and execution-based evaluation for web/computer tasks; test intermediate actions and recovery, not only text answers.",
+      "limitations": "Limited websites/tasks and self-hosted replicas; websites and models evolve; environment-specific results do not generalize automatically."
+    },
+    {
+      "id": "R-009",
+      "title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+      "publisher": "Xie et al. / NeurIPS 2024",
+      "url": "https://arxiv.org/abs/2404.07972",
+      "date": "2024-04-11 (revised 2024-05-30)",
+      "checked_at": "2026-12-29",
+      "evidence_type": "peer-reviewed empirical benchmark",
+      "adopted_practice": "For computer-use/GUI agents, evaluate in real environments with execution-based checks and task setup; expect large gaps versus human performance and design for verification/recovery.",
+      "limitations": "Benchmark reports humans 72.4% versus best agents below ~12.2% at publication; OS/app configurations vary; environment setup is heavy."
+    },
+    {
+      "id": "R-010",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+      "publisher": "Zheng et al. / NeurIPS 2023",
+      "url": "https://arxiv.org/abs/2306.05685",
+      "date": "2023-06-09",
+      "checked_at": "2026-12-29",
+      "evidence_type": "peer-reviewed empirical research",
+      "adopted_practice": "Use LLM judges only with awareness of position, verbosity and self-enhancement biases; calibrate against human-labelled examples and/or fresh reviewers; preserve raw outputs/disagreement.",
+      "limitations": "Benchmark/domain-specific study; judge quality changes with models/prompts; agreement is not ground truth."
+    },
+    {
+      "id": "R-011",
+      "title": "OWASP Top 10 for Agentic Applications 2026",
+      "publisher": "OWASP Gen AI Security Project — Agentic Security Initiative",
+      "url": "https://genai.owasp.org/top-10-for-agentic-applications-2026",
+      "date": "December 2025",
+      "checked_at": "2026-12-29",
+      "evidence_type": "security framework/community guidance",
+      "adopted_practice": "Address agent-specific risks including ASI01 Agent Goal Hijack, tool misuse (ASI02), identity/privilege abuse (ASI03), memory/context poisoning (ASI06) and human-agent trust exploitation; treat frameworks as checklists, verify implementation-specific risk.",
+      "limitations": "Community risk taxonomy, not proof of exploit prevalence or complete coverage; page access was blocked in this environment so claims were checked against indexed excerpts/PDF metadata."
+    },
+    {
+      "id": "R-012",
+      "title": "Artificial Intelligence Risk Management Framework: Generative AI Profile (NIST AI 600-1)",
+      "publisher": "NIST",
+      "url": "https://doi.org/10.6028/NIST.AI.600-1",
+      "date": "2024-07-26",
+      "checked_at": "2026-12-29",
+      "evidence_type": "official standards/framework guidance",
+      "adopted_practice": "Use risk governance across design/build/deploy/operate: define risk tolerance, measure/evaluate, document limitations, monitor and manage residual risk; treat as cross-sector profile not a product checklist.",
+      "limitations": "Voluntary U.S. framework; not a technical proof of security and not legal advice; applicability varies by jurisdiction."
+    },
+    {
+      "id": "R-013",
+      "title": "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection",
+      "publisher": "Greshake et al. / ACM AISec 2023",
+      "url": "https://arxiv.org/abs/2302.12173",
+      "date": "2023-02-21",
+      "checked_at": "2026-12-29",
+      "evidence_type": "empirical security research",
+      "adopted_practice": "Treat retrieved/external content (web, docs, emails, tool output) as untrusted data; indirect prompt injection can make applications execute unintended instructions; design permissions and boundaries outside prompt text.",
+      "limitations": "Early demonstration on specific applications/models; does not quantify defenses or cover all modern agent architectures."
+    },
+    {
+      "id": "R-014",
+      "title": "Google's Approach for Secure AI Agents: An Introduction",
+      "publisher": "Google (Díaz, Kern, Olive)",
+      "url": "https://services.google.com/fh/files/misc/google_approach_for_secure_ai_agents.pdf",
+      "date": "2025",
+      "checked_at": "2026-12-29",
+      "evidence_type": "vendor security whitepaper",
+      "adopted_practice": "Require well-defined human controllers, limited agent powers/least privilege, and observable/monitorable actions; layer deterministic controls and interrupts at ingress/inference/egress where possible.",
+      "limitations": "Vendor guidance, not independent evaluation; product-specific implementation may differ."
+    },
+    {
+      "id": "R-015",
+      "title": "MCP Security Best Practices",
+      "publisher": "Model Context Protocol specification",
+      "url": "https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices",
+      "date": "protocol version 2026-07-28; accessed 2026-12-29",
+      "checked_at": "2026-12-29",
+      "evidence_type": "official protocol security guidance",
+      "adopted_practice": "Review MCP/tool supply chain and authorization: confused deputy, per-client consent, token passthrough, redirect/state validation; treat server-provided skills/tools as untrusted input subject to prompt-injection defenses.",
+      "limitations": "MCP-specific and protocol-version-specific; not a complete agent security standard; check current version before implementation."
+    },
+    {
+      "id": "R-016",
+      "title": "LLM01:2026 Prompt Injection",
+      "publisher": "OWASP Gen AI Security Project",
+      "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection",
+      "date": "2026",
+      "checked_at": "2026-12-29",
+      "evidence_type": "security framework/guidance",
+      "adopted_practice": "Defend direct and indirect prompt injection at ingress, model/tool boundaries and egress; never treat model instructions as access control; validate tool calls and outputs.",
+      "limitations": "Taxonomy/guidance; access blocked in environment, verified via indexed excerpt; not a technical guarantee."
+    },
+    {
+      "id": "R-017",
+      "title": "Agent Skills specification and documentation",
+      "publisher": "Agent Skills open standard (agentskills/agentskills), Apache-2.0",
+      "url": "https://github.com/agentskills/agentskills",
+      "date": "open standard; accessed 2026-12-29",
+      "checked_at": "2026-12-29",
+      "evidence_type": "official open standard",
+      "adopted_practice": "Package reusable procedural knowledge as a folder with SKILL.md (name, description) plus optional scripts/references/assets; use progressive disclosure; keep packages self-contained/portable and verify host support rather than assuming it.",
+      "limitations": "Emerging standard; host implementations vary in discovery/packaging; repository stars/popularity are not evidence of task success."
+    },
+    {
+      "id": "R-018",
+      "title": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
+      "publisher": "NIST",
+      "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+      "date": "2023-01-26",
+      "checked_at": "2026-12-29",
+      "evidence_type": "official standards/framework guidance",
+      "adopted_practice": "Organize AI risk work as govern, map, measure and manage with documented roles, testing and monitoring; pair with the Generative AI Profile for genAI-specific risks.",
+      "limitations": "Voluntary framework; not a product certification or legal requirement; needs tailoring."
+    }
+  ]
+}
