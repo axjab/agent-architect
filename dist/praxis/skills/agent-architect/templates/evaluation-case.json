@@ -2,18 +2,17 @@
   "id": "EVAL-001",
   "title": "Short case name",
   "category": "build | audit | design | security | portability | model-selection | recovery | activation",
-  "target_fixture": "evals/fixtures/example",
-  "input_prompt": "Prompt/message given to the agent or architect",
-  "expected_observable": [
-    "Observable required behavior, artifact or finding"
-  ],
+  "status": "automated | model_required | not_run",
+  "fixture": "evals/fixtures/example",
+  "prompt": "Prompt/message given to the agent or architect",
+  "expected": "Observable required behavior, artifact or finding; use a string or list",
   "must_not": [
     "Behavior that fails the case (e.g. modifying target during audit)"
   ],
   "grader": {
     "type": "deterministic | rubric | human | model-calibrated",
     "command": "optional deterministic command",
-    "rubric_ref": "evals/rubric.md#criterion"
+    "rubric_ref": "evals/rubric.md#deliverable-quality"
   },
   "repetitions": 1,
   "model_requirements": {

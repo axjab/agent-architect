@@ -12,6 +12,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import archlib as A
 
 
+def exportable(rel: str) -> bool:
+    if rel in A.REPO_ONLY_SCRIPTS:
+        return False
+    if rel.startswith("evals/fixtures/"):
+        return False
+    return True
+
+
 def canonical_files() -> dict[str, str]:
     files: dict[str, str] = {}
     for dirname in A.EXPORT_DIRS:
@@ -19,10 +27,10 @@ def canonical_files() -> dict[str, str]:
         if not base.is_dir():
             continue
         for path in sorted(base.rglob("*")):
-            if not path.is_file():
+            if not path.is_file() or path.is_symlink():
                 continue
             rel = path.relative_to(A.REPO).as_posix()
-            if "__pycache__" in path.parts or path.suffix in (".pyc", ".pyo"):
+            if "__pycache__" in path.parts or path.suffix in (".pyc", ".pyo") or not exportable(rel):
                 continue
             files[rel] = A.sha256_file(path)
     return files
@@ -35,13 +43,33 @@ def package_files(package: Path) -> dict[str, str]:
         if not base.is_dir():
             continue
         for path in sorted(base.rglob("*")):
-            if not path.is_file():
-                continue
-            if "__pycache__" in path.parts or path.suffix in (".pyc", ".pyo"):
+            if not path.is_file() or path.is_symlink():
                 continue
             rel = path.relative_to(package).as_posix()
+            if "__pycache__" in path.parts or path.suffix in (".pyc", ".pyo"):
+                continue
             files[rel] = A.sha256_file(path)
     return files
+
+
+def check_package_references(package: Path, label: str) -> list[str]:
+    errors: list[str] = []
+    scan_paths = [package / "SKILL.md"]
+    for dirname in ("modes", "references", "templates"):
+        base = package / dirname
+        if base.is_dir():
+            scan_paths.extend(sorted(base.rglob("*.md")))
+    for path in scan_paths:
+        if not path.is_file():
+            continue
+        rel = path.relative_to(package).as_posix()
+        for token in A.REF_TOKEN_RE.findall(A.read_text(path)):
+            token = token.strip()
+            if not A.PATH_TOKEN_RE.match(token):
+                continue
+            if not (package / token.rstrip("/")).exists():
+                errors.append(f"package reference: {label}/{rel} references missing `{token}`")
+    return errors
 
 
 def check_drift() -> list[str]:
@@ -61,16 +89,21 @@ def check_drift() -> list[str]:
             errors.append(f"package drift: {label} has unexpected {', '.join(extra[:8])}")
         if changed:
             errors.append(f"package drift: {label} differs from canonical: {', '.join(changed[:8])}")
-    # The Praxis distribution must be a full copy of the installable skill package.
+        errors.extend(check_package_references(package, label))
     if (A.SKILL_DIR / "SKILL.md").is_file() and (A.DIST_DIR / "SKILL.md").is_file():
         if (A.SKILL_DIR / "SKILL.md").read_bytes() != (A.DIST_DIR / "SKILL.md").read_bytes():
             errors.append("package drift: dist SKILL.md differs from skills/agent-architect/SKILL.md")
-        skill_manifest = A.SKILL_DIR / "PACKAGE.json"
-        dist_manifest = A.DIST_DIR / "PACKAGE.json"
-        if not skill_manifest.is_file() or not dist_manifest.is_file():
-            errors.append("package: missing PACKAGE.json in skill or Praxis distribution")
-        elif skill_manifest.read_bytes() != dist_manifest.read_bytes():
-            errors.append("package drift: PACKAGE.json differs between skill and Praxis distribution")
+        for name in ("PACKAGE.json",):
+            left, right = A.SKILL_DIR / name, A.DIST_DIR / name
+            if not left.is_file() or not right.is_file():
+                errors.append(f"package: missing {name} in skill or Praxis distribution")
+            elif left.read_bytes() != right.read_bytes():
+                errors.append(f"package drift: {name} differs between skill and Praxis distribution")
+        manifest = A.load_json(A.SKILL_DIR / "PACKAGE.json", {}) or {}
+        if manifest.get("skill_entry_sha256") != A.sha256_file(A.SKILL_DIR / "SKILL.md"):
+            errors.append("package: PACKAGE.json skill_entry_sha256 mismatch")
+        if manifest.get("files") != canonical:
+            errors.append("package: PACKAGE.json file hashes differ from canonical source")
     else:
         errors.append("package: SKILL.md missing in skill or Praxis distribution")
     return errors
@@ -79,20 +112,25 @@ def check_drift() -> list[str]:
 def export_all() -> None:
     if not (A.SKILL_DIR / "SKILL.md").is_file():
         raise SystemExit(f"Cannot export: missing {A.SKILL_DIR / 'SKILL.md'}")
-    # Rebuild generated resources from canonical source; preserve the canonical SKILL.md.
+    canonical = canonical_files()
+    # Remove generated resources while preserving canonical SKILL.md.
     for dirname in A.EXPORT_DIRS:
         target = A.SKILL_DIR / dirname
         if target.exists():
             shutil.rmtree(target)
-        src = A.REPO / dirname
-        if src.is_dir():
-            shutil.copytree(src, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"))
+    for rel in canonical:
+        src = A.REPO / rel
+        dst = A.SKILL_DIR / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
     manifest = {
         "name": "agent-architect",
         "version": "1.0.0",
         "canonical_root": ".",
         "exported_dirs": list(A.EXPORT_DIRS),
-        "files": canonical_files(),
+        "excluded": sorted(A.REPO_ONLY_SCRIPTS) + ["evals/fixtures/"],
+        "files": canonical,
+        "skill_entry_sha256": A.sha256_file(A.SKILL_DIR / "SKILL.md"),
         "generated_by": "scripts/export_skill.py",
         "note": "Generated copies of canonical repo resources; edit root source and re-run export.",
     }
@@ -113,7 +151,7 @@ def main(argv: list[str]) -> int:
             for error in errors:
                 print(f"FAIL: {error}", file=sys.stderr)
             return 1
-        print("OK: skill and Praxis packages match canonical resources.")
+        print("OK: skill and Praxis packages match canonical resources and resolve all package references.")
         return 0
     export_all()
     print("Exported skills/agent-architect/ and dist/praxis/skills/agent-architect/ from canonical resources.")

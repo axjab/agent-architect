@@ -2,6 +2,7 @@
 """Validate that ARCHITECT_DATA_DIR's latest git snapshot restores cleanly."""
 from __future__ import annotations
 
+import argparse
 import io
 import sys
 import tarfile
@@ -13,6 +14,8 @@ import archlib as A
 
 
 def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="restore-check", description="Validate a clean restore of private state.")
+    parser.parse_args(argv)
     data = A.data_dir()
     if not (data / ".git").is_dir():
         print(f"No data-root git snapshots yet in {data}. Run `just snapshot` first.", file=sys.stderr)

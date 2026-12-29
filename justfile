@@ -38,7 +38,7 @@ scan-json target:
 
 # Export or verify installable skill and Praxis distribution
 export-skill *args:
-    @python3 scripts/export_skill.py {{args}}
+    @python3 scripts/export_skill.py {{quote(args)}}
 
 # Validate an audit report format: just validate-audit <file>
 validate-audit file:

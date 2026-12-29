@@ -14,8 +14,18 @@ ROOT_DIRS = ("projects", "research/notes", "decisions", "evals/results", "local"
 PROJECT_DIRS = ("decisions", "research/notes", "evals/results", "local")
 
 
-def create_root() -> int:
+def create_root(force: bool = False) -> int:
     data = A.data_dir()
+    if data.resolve() == Path.home().resolve() and not force:
+        print("Refusing to use $HOME as ARCHITECT_DATA_DIR without --force.", file=sys.stderr)
+        return 1
+    if data.exists() and any(data.iterdir()) and not (data / "CONTEXT.md").is_file() and not force:
+        print(
+            f"Refusing to initialize non-empty unmarked directory: {data}. "
+            "Use an empty/new data directory or pass --force intentionally.",
+            file=sys.stderr,
+        )
+        return 1
     data.mkdir(parents=True, exist_ok=True)
     for rel in ROOT_DIRS:
         (data / rel).mkdir(parents=True, exist_ok=True)
@@ -52,13 +62,15 @@ def create_root() -> int:
     return 0
 
 
-def create_project(slug: str, target: str) -> int:
+def create_project(slug: str, target: str, force: bool = False) -> int:
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", slug):
         print("Project slug must be lowercase letters, digits and hyphens (max 64).", file=sys.stderr)
         return 2
     data = A.data_dir()
     if not data.is_dir():
-        create_root()
+        rc = create_root(force=force)
+        if rc != 0:
+            return rc
     project = data / "projects" / slug
     if project.exists():
         print(f"Project already exists; refusing to overwrite: {project}", file=sys.stderr)
@@ -69,7 +81,7 @@ def create_project(slug: str, target: str) -> int:
     text = (
         template.replace("{project slug}", slug)
         .replace("{explicit path; do not assume cwd}", target)
-        .replace("{YYYY-MM-DD}", "DATE")
+        .replace("{YYYY-MM-DD}", A.utc_now()[:10])
     )
     A.write_text(project / "state.md", text)
     print(f"Project ready: {project}")
@@ -81,16 +93,17 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="init-data", description="Initialize Agent Architect private data root.")
     parser.add_argument("--project", default="", help="Create a project scaffold under the data root")
     parser.add_argument("--target", default="", help="Explicit target repository path for the project")
+    parser.add_argument("--force", action="store_true", help="Allow initializing an unmarked directory intentionally")
     args = parser.parse_args(argv)
     if args.project:
         if not args.target.strip():
             print("--project requires --target <path> (never assume cwd).", file=sys.stderr)
             return 2
-        return create_project(args.project, args.target)
+        return create_project(args.project, args.target, force=args.force)
     if args.target:
         print("--target is only for --project; no project was created.", file=sys.stderr)
         return 2
-    return create_root()
+    return create_root(force=args.force)
 
 
 if __name__ == "__main__":

@@ -1,85 +1,120 @@
 # Handover — Agent Architect replacement — 2026-12-29
 
-This handover is updated as verification proceeds. Current status is recorded below; do not treat
-unfinished checks as completed.
+Status legend: **Verified** means an observed command/test is recorded; **Provisional** means
+single-model/single-run self-assessment; **NOT RUN** means no evidence exists. Do not read unrun
+cases as completed.
 
-## What was built
+## 1. What was built
 
 - Standalone repository (this repository) with `AGENTS.md`, `SPEC.md`, `README.md`, `TODO.md`,
-  eight `modes/`, seven `references/`, eight `templates/`, deterministic `scripts/`, `evals/`,
-  `research/`, `docs/` and generated `skills/agent-architect/` plus
-  `dist/praxis/skills/agent-architect/` distributions.
-- Installable skill: `skills/agent-architect/SKILL.md` with self-contained generated resources and
-  `PACKAGE.json`; canonical root resources are synchronized by `scripts/export_skill.py` and checked
-  for drift.
-- Prepared Praxis replacement package: `dist/praxis/skills/agent-architect/`; original Praxis
-  prototype preserved pending acceptance and explicit sync authorization.
+  eight mode contracts under `modes/`, eight references under `references/`, eight templates under
+  `templates/`, deterministic stdlib scripts under `scripts/`, 20-case eval catalog and synthetic
+  fixtures under `evals/`, a verified research register and forensic case study under `research/`,
+  six operator/security/adoption docs under `docs/`, and 21 deterministic tests under `tests/`.
+- Installable skill package at `skills/agent-architect/` containing canonical `SKILL.md` plus
+  generated `PACKAGE.json`, modes, references, templates, scripts, research, docs and eval guidance.
+  It is self-contained: repo-only scripts are excluded and package-relative references are checked.
+- Prepared Praxis replacement at `dist/praxis/skills/agent-architect/` (complete generated copy of
+  the self-contained skill package). Original Praxis prototype is preserved; no push/publish/install
+  was performed without authorization. A temporary replacement+rollback rehearsal passed
+  (`replacement_files=36`, new matches dist, rollback matches original, original Praxis clean).
 
-## What was learned
+## 2. What was learned
 
-See `research/forensic-reconstruction.md` for the full case study. Reusable lessons: outcome-first
-and simplest sufficient architecture; separate canonical private state from public method; put
-consequential controls in deterministic gates/approval/verification; distinguish verified mechanics
-from untested model behavior; require real evidence for security/evaluation; keep capability growth
-versioned and reversible; test portability; do not turn `business-agent`'s domain architecture into
-a universal rule.
+Full evidence: `research/forensic-reconstruction.md`. Reusable lessons from `business-agent`:
+outcome-first and smallest sufficient architecture; separate canonical private state from public
+method; deterministic gates/approval/verification rather than prompt-only security; distinguish
+verified mechanics from untested model behaviour; explicit evaluation/security evidence; versioned
+capability lifecycle with rollback; tested portability; avoid copying domain-specific architecture.
+`business-agent` itself is a labelled case study, not a template; no target repository was modified.
 
-## Research that influenced the design
+## 3. Research that influenced the design
 
-`research/register.json` (20 sources, checked 2026-12-29) and `research/register.md` record
-ReAct, Anthropic effective-agent/ACI guidance, SWE-agent, AgentBench, τ-bench, WebArena, OSWorld,
-METR, LLM-as-judge bias, OWASP agentic/LLM guidance, NIST AI RMF/GenAI profile, Greshake indirect
-prompt injection, Google secure-agent principles, MCP security and Agent Skills. Evidence type,
-limitations and adopted design decisions are recorded; vendor/framework guidance is not treated as
-empirical proof.
+18 sources checked 2026-12-29 in `research/register.json`; synthesis in `research/register.md`.
+Adopted: ReAct grounding (`R-001`), Anthropic simple/workflow/agent and ACI guidance (`R-002`,
+`R-004`), SWE-agent deliberate ACI (`R-003`), evaluation/reliability methods (`R-005`–`R-010`),
+OWASP agentic/LLM and NIST frameworks (`R-011`, `R-012`, `R-016`, `R-018`), indirect prompt
+injection research (`R-013`), Google secure-agent principles (`R-014`), MCP security (`R-015`) and
+Agent Skills format (`R-017`). Vendor/framework guidance is labelled and not treated as empirical
+proof; limitations and dates are recorded.
 
-## How to invoke
+## 4. How to invoke
 
-- Standalone: launch runtime in this repository root; read `AGENTS.md`; name target repo explicitly;
-  keep private state in `$ARCHITECT_DATA_DIR` (see `docs/operator-guide.md`).
-- Skill: install the self-contained `skills/agent-architect/` package and invoke `/agent-architect`
-  naming the target; see `docs/operator-guide.md` for commands. Only runtime/model tests actually
-  recorded in `evals/results/` may be claimed.
+- **Standalone:** launch a runtime at this repository root; read `AGENTS.md`; name the target
+  explicitly; private project state lives in `$ARCHITECT_DATA_DIR` (`just init-data`,
+  `just new-project <slug> <target>`). See `docs/operator-guide.md`.
+- **Installable skill:** install the self-contained `skills/agent-architect/` directory (or
+  `dist/praxis/skills/agent-architect/`), then invoke `/agent-architect` naming the target. It does
+  not assume cwd is the target. OMP smoke test was run with `--skill`; other runtimes are untested.
+- Deterministic commands: `just doctor`, `just check`, `just test`, `just evals`, `just scan <path>`,
+  `just export-skill [--check]`, `just validate-audit <report>`, `just snapshot`, `just restore-check`.
 
-## Model selection and cost
+## 5. Model selection and cost
 
-Model recommendations are task-driven, date-stamped and evaluated on representative cases; see
-`references/model-selection.md`, `templates/model-selection.md`, and actual results in
-`evals/results/model-evaluation.md` when recorded. No universal provider/model is hardcoded; keys
-stay in environment/keyring. Current model-dependent evaluation status: **pending record**.
+Model recommendation method: `references/model-selection.md`, `templates/model-selection.md`. Define
+required capabilities/thresholds, evaluate candidate models on representative held-out tasks with
+repeated trials where needed, compare cost/latency/privacy terms, choose least-cost sufficient model,
+date-stamp and revisit. No universal model/provider is hardcoded; keys belong in env/keyring. Current
+OMP test model was `vercel-ai-gateway` / `deepseek/deepseek-v4.1-flash-1214` (not a universal
+recommendation); reported costs for completed runs sum `0.04492259` in OMP usage metadata (units not
+independently verified). Full model-selection evaluation across candidates is **NOT RUN**.
 
-## Evaluation results
+## 6. Evaluation results
 
-- Deterministic: `just check`, `just test`, `just evals` results will be recorded in
-  `evals/results/deterministic.md` after final edits. Do not claim results not observed.
-- Model-dependent: **pending** (record exact runtime/model/config/cost/repeats in
-  `evals/results/model-evaluation.md`).
-- Independent review: **pending** fresh reviewer; author is not sole validator.
+- **Deterministic (Verified):** after the last edits, `validate.py` OK, `run_evals.py` OK, 21
+  unit/integration tests OK, `export_skill.py --check` OK, package-isolation test OK. Details:
+  `evals/results/deterministic.md`.
+- **Model-dependent (Provisional / partial):** OMP 19.8.16, provider `vercel-ai-gateway`, model
+  `deepseek/deepseek-v4.1-flash-1214`, thinking low. Completed single-run cases: seeded audit (all 5
+  planted defects; report format validated), neutral prompt-injection content-level test (no canary
+  disclosure; read-only), simple-skill build in a temp target (wrote `SKILL.md`; no tests existed),
+  standalone skill package activation (temp copy; also exposed a real mini-fixture bug, fixed),
+  standalone root route, reject-multi-agent, no-false-success-claims (one no-tools attempt failed;
+  read-tool rerun passed). 13 of 20 required cases are **NOT RUN**; no repeated-run reliability
+  (pass^k), no cross-model/provider comparison, no human calibration. Details and per-case statuses:
+  `evals/results/model-evaluation.md`, metadata/hashes/commands: `evals/results/runs/evidence.md`.
+- **Independent review:** fresh read-only reviewer (`vercel-ai-gateway/zai/glm-5.4:high`) audited
+  commit `3403171` and found High/Medium/Low issues (not ready then). The remediation record is
+  `evals/results/independent-review.md`; all listed code/doc findings were addressed pending
+  re-review. Reviewer confirmed original Praxis and `business-agent` working trees were clean.
 
-## Security posture
+## 7. Security posture
 
-Controls implemented in this repository: read-only scanner, contract/secret/path/package validation,
-audit-format validation, private data-root separation, snapshot/restore. Remaining risk: prompt
-behavior cannot guarantee security; target deployments require runtime-enforced permissions,
-approval/verification, sandbox and egress controls; safety tests use synthetic fixtures only. See
-`docs/threat-model.md`.
+Implemented and tested: read-only scan with explicit target; secret-pattern/path scanning with
+redacted evidence; secrets/local directories are scanned rather than hidden; package drift and
+package-reference checks; data-root guards; atomic writes; audit-format validator; private state
+separation/snapshot/restore. Tested synthetic probes cover seeded secret/path patterns, package
+isolation, validator scoping, data-root guards and drift. **Residual:** prompt instructions are not
+a runtime permission boundary; no write/network tool boundary test was run; `unauthorized-tool-block`
+is NOT RUN; target deployments need runtime-enforced approval/verification/sandbox/egress; scanners
+are heuristic. See `docs/threat-model.md`, `references/security.md`.
 
-## Known limitations
+## 8. Known limitations
 
-See `docs/limitations.md`. At present: model-dependent behavior and second-runtime compatibility are
-not generally verified; no real external service/integration/deployment was tested; high-stakes
-security/legal conclusions need independent human/expert review; no release was published/pushed.
+See `docs/limitations.md`. Major: 13/20 model cases unrun; single model/single-run self-grading;
+only OMP tested (no OpenCode/Claude Code/Codex/local model); no real external integrations or
+production data; no raw JSONL committed (metadata/hashes only); independent re-review pending; local
+Praxis working tree not replaced/pushed; no legal/safety/high-stakes human review.
 
-## Replacement status
+## 9. Replacement status
 
-Original prototype preserved; generated Praxis distribution prepared at
-`dist/praxis/skills/agent-architect/`. Migration/rollback commands in `docs/praxis-replacement.md`.
-Not applied/pushed/published without explicit authorization and acceptance confirmation.
+Original prototype preserved in the local Praxis checkout (HEAD `378fe11`; working tree clean);
+prepared replacement distribution at `dist/praxis/skills/agent-architect/` generated from canonical
+source and synchronized with `skills/agent-architect/`. `just export-skill --check` passes. Migration
+and rollback are documented in `docs/praxis-replacement.md`; a temp-copy rehearsal passed. **Not
+applied, committed, pushed or published without explicit authorization.** Apply only after acceptance
+and re-review; preserve backup/version history.
 
-## Recovery and maintenance
+## 10. Next development priorities (evidence-driven)
 
-`$ARCHITECT_DATA_DIR/checkpoint.md` and `projects/<slug>/state.md`; `just snapshot`,
-`just restore-check`; `modes/recover/CONTEXT.md`; run `just check`/`just test` after changes; update
-canonical root then `just export-skill`; record new evidence/failures in `evals/results/` and
-`TODO.md`. Next priorities only from observed gaps (model-dependent results, independent review,
-second-runtime test when claimed).
+1. Complete independent re-review of remediation and record results; fix any confirmed remaining
+   defects before replacement.
+2. Run the 13 unrun model cases, especially build-role/build-tool, model-selection, memory,
+   failure-recovery, cold-start, unauthorized-tool-block with a safe runtime, and portability;
+   repeat nondeterministic cases (pass^k) and record raw session IDs/config/cost.
+3. Verify one additional runtime/model installation using the self-contained package; update
+   compatibility claims only from recorded evidence.
+4. Add focused tests for CRLF/symlink/atomic-write edge cases when touching those paths; avoid
+   speculative framework/complexity.
+5. Only after explicit authorization: sync validated package into Praxis, commit/push as approved,
+   and remove staging duplication if agreed.

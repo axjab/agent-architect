@@ -110,17 +110,25 @@ def scan_target(target: Path) -> dict:
                 "evidence": f"{rel}: pattern {kind} near '{sample}' (value redacted)",
             })
         for lineno, line in enumerate(text.splitlines(), start=1):
-            if A.HARDCODED_PATH_RE.search(line):
-                hardcoded.append({"file": rel, "line": lineno, "text": line.strip()[:160]})
+            matched_paths = A.hardcoded_path_findings(line)
+            if matched_paths:
+                # Never echo the whole line: it may also contain a credential or other secret.
+                hardcoded.append({"file": rel, "line": lineno, "paths": matched_paths})
                 findings.append({
                     "code": "hardcoded_path",
                     "severity": "medium",
-                    "evidence": f"{rel}:{lineno}: {line.strip()[:160]}",
+                    "evidence": f"{rel}:{lineno}: hardcoded path(s) {', '.join(matched_paths)}",
                 })
 
     scripts_dir = target / "scripts"
     bin_dir = target / "bin"
     tests_dir = target / "tests"
+
+    def count_files(folder: Path) -> int:
+        if not folder.is_dir():
+            return 0
+        return len([p for p in folder.iterdir() if p.is_file() and not p.is_symlink() and not p.name.startswith("__")])
+
     return {
         "target": str(target),
         "read_only": True,
@@ -132,11 +140,12 @@ def scan_target(target: Path) -> dict:
             "todo": (target / "TODO.md").is_file(),
             "modes": len(modes),
             "skills": len(skills),
-            "scripts": len(list(scripts_dir.glob("*"))) if scripts_dir.is_dir() else 0,
-            "bin": len(list(bin_dir.glob("*"))) if bin_dir.is_dir() else 0,
-            "tests": len(list(tests_dir.glob("test*.py"))) if tests_dir.is_dir() else 0,
+            "scripts": count_files(scripts_dir),
+            "bin": count_files(bin_dir),
+            "tests": len([p for p in tests_dir.glob("test*.py")]) if tests_dir.is_dir() else 0,
             "evals": (target / "evals").is_dir(),
             "docs": (target / "docs").is_dir(),
+            "skipped_dirs": sorted(name for name in A.SKIP_DIRS if (target / name).exists()),
         },
         "modes": modes,
         "skills": skills,

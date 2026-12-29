@@ -45,6 +45,6 @@ database is used for concurrency/query, document schema/export/backup/restore.
 ## Skill distribution synchronization
 
 When one canonical methodology is packaged for another runtime or repository, maintain source and
-generated distribution with a deterministic export plus a drift test (this repo:
-`scripts/export_skill.py --check`). Preserve the original package until the replacement passes
-acceptance; never maintain two hand-edited versions.
+generated distribution with a deterministic export plus a drift test (the standalone repository's
+export/check tooling). Preserve the original package until the replacement passes acceptance; never
+maintain two hand-edited versions.

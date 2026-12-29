@@ -11,34 +11,52 @@ REQUIRED_LABELS = (
     "Component", "Evidence", "Reproduction", "Expected", "Observed",
     "Consequence", "Remediation", "Verification",
 )
+REQUIRED_FIELDS = ("Component", "Evidence", "Reproduction", "Expected", "Observed", "Remediation", "Verification")
 SEVERITIES = ("Critical", "High", "Medium", "Low", "Informational")
-FINDING_RE = re.compile(r"^###\s+F-\d+\s+—\s+\[(\w+)\]\s+\S", re.M)
+FINDING_RE = re.compile(r"(?m)^###\s+(F-\d+)\s+—\s+\[(\w+)\]\s+(.*)$")
+NEXT_HEADING_RE = re.compile(r"(?m)^#{2,3}\s+")
 
 
 def validate_report(text: str) -> list[str]:
     errors: list[str] = []
-    for heading in ("## Executive verdict", "## Findings", "## Risks and assumptions", "## Recommendations"):
+    for heading in (
+        "## Executive verdict", "## Area coverage", "## Findings", "## Risks and assumptions",
+        "## Recommendations", "## What was not assessed / limitations",
+    ):
         if heading not in text:
             errors.append(f"missing section: {heading}")
-    blocks = re.split(r"(?m)^###\s+F-\d+\s+—", text)[1:]
-    if not blocks:
+    matches = list(FINDING_RE.finditer(text))
+    if not matches:
         errors.append("no findings in required format `### F-001 — [Severity] Title`")
         return errors
-    for index, block in enumerate(blocks, start=1):
-        heading_line = block.splitlines()[0] if block.splitlines() else ""
-        sev_match = re.search(r"\[(\w+)\]", heading_line)
-        if not sev_match or sev_match.group(1) not in SEVERITIES:
-            errors.append(f"F-{index:03d}: severity must be one of {', '.join(SEVERITIES)}")
+    for index, match in enumerate(matches):
+        finding_id = match.group(1)
+        severity = match.group(2)
+        title = match.group(3).strip()
+        if severity not in SEVERITIES:
+            errors.append(f"{finding_id}: severity must be one of {', '.join(SEVERITIES)}")
+        if not title:
+            errors.append(f"{finding_id}: finding title must not be empty")
+        block_start = match.end()
+        next_heading = NEXT_HEADING_RE.search(text, block_start)
+        block_end = next_heading.start() if next_heading else len(text)
+        block = text[block_start:block_end]
         for label in REQUIRED_LABELS:
-            if label == "Consequence":
-                if not re.search(r"(?im)^\s*-\s*Consequence(?: and likelihood)?\s*:", block):
-                    errors.append(f"F-{index:03d}: missing `- Consequence and likelihood:`")
-            elif not re.search(rf"(?im)^\s*-\s*{re.escape(label)}\s*:", block):
-                errors.append(f"F-{index:03d}: missing `- {label}:`")
-        for field in ("Component", "Evidence", "Reproduction", "Expected", "Observed", "Remediation", "Verification"):
-            match = re.search(rf"(?im)^[ \t]*-[ \t]*{re.escape(field)}[ \t]*:[ \t]*(.*)$", block)
-            if not match or not match.group(1).strip():
-                errors.append(f"F-{index:03d}: `{field}` needs non-empty content")
+            label_re = (
+                r"Consequence(?: and likelihood)?"
+                if label == "Consequence"
+                else re.escape(label)
+            )
+            pattern = rf"(?im)^[ \t]*-[ \t]*(?:\*\*)?{label_re}(?:\*\*)?[ \t]*:"
+            if not re.search(pattern, block):
+                errors.append(f"{finding_id}: missing `- {label}:`")
+        for field in REQUIRED_FIELDS:
+            field_match = re.search(
+                rf"(?im)^[ \t]*-[ \t]*(?:\*\*)?{re.escape(field)}(?:\*\*)?[ \t]*:[ \t]*(.*)$",
+                block,
+            )
+            if not field_match or not field_match.group(1).strip():
+                errors.append(f"{finding_id}: `{field}` needs non-empty content")
     return errors
 
 

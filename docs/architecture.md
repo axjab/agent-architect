@@ -21,8 +21,9 @@ strong enough to enforce consequential controls where practical, and honest abou
 Root directories `modes/`, `references/`, `templates/` and `scripts/` are canonical source. `scripts/export_skill.py`
 deterministically generates the copies beside `skills/agent-architect/SKILL.md` and generates
 `dist/praxis/skills/agent-architect/` as the prepared Praxis replacement. `scripts/export_skill.py --check`
-and `just check` detect drift; the two entry points cannot silently diverge. The original Praxis
-prototype is preserved until replacement acceptance; see `docs/praxis-replacement.md`.
+and `just check` detect resource drift, package-reference dangling paths and core hard-limit parity
+between the two entries; mode-specific wording still requires review. The original Praxis prototype
+is preserved until replacement acceptance; see `docs/praxis-replacement.md`.
 
 ## Components and rationale
 

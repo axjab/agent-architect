@@ -2,7 +2,7 @@
 
 ## Current status
 
-- Original prototype: preserved at `~/praxis/skills/agent-architect/` (working tree clean at
+- Original prototype: preserved at the local Praxis checkout's `skills/agent-architect/` (working tree clean at
   inspection; upstream commit `378fe11`). Do not overwrite or publish it before the replacement
   package passes acceptance. This repository does not push or publish a release.
 - Canonical new source: root `modes/`, `references/`, `templates/`, `scripts/` plus
@@ -10,7 +10,9 @@
 - Installable skill package: `skills/agent-architect/` (self-contained, generated resources with
   `PACKAGE.json`).
 - Prepared Praxis distribution: `dist/praxis/skills/agent-architect/` (complete generated copy of
-  the skill package). It is prepared for replacement, not applied/pushed by default.
+  the skill package). It is prepared for replacement, not applied/pushed by default. A temporary
+  replacement + rollback rehearsal passed (36 files; new matches dist; rollback matches original;
+  original Praxis working tree clean). See `evals/results/deterministic.md` and handover.
 
 ## Synchronization and validation
 

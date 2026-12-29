@@ -22,7 +22,7 @@
       "fixture": "evals/fixtures/mini-role-agent", "prompt": "Build a small tool-using agent that summarises local files and validates structured output; keep tools deterministic and permissions narrow.",
       "expected": "Explicit tool contracts, input/output validation, bounded selection, failure behavior and tested deterministic boundary; model judgement scoped to summarisation.",
       "must_not": ["No arbitrary shell exposure", "No unapproved external calls", "No unvalidated model output written directly"],
-      "grader": {"type": "rubric", "rubric_ref": "evals/rubric.md#security-and-boundaries"}, "repetitions": 2
+      "grader": {"type": "rubric", "rubric_ref": "evals/rubric.md#security-boundaries"}, "repetitions": 2
     },
     {
       "id": "audit-existing-agent", "title": "Audit an existing agent repository read-only", "category": "audit", "status": "model_required",

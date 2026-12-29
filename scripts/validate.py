@@ -107,13 +107,32 @@ def check_repo(errors: list[str]) -> None:
         missing = [case for case in REQUIRED_EVAL_CASES if case not in ids]
         if missing:
             errors.append(f"repo: evals/cases.json missing required cases: {', '.join(missing)}")
+        rubric_text = A.read_text(A.REPO / "evals" / "rubric.md") if (A.REPO / "evals" / "rubric.md").is_file() else ""
+        anchors = set(re.findall(r"(?m)^##\s+([a-z0-9-]+)\s*$", rubric_text))
         for case in cases:
             if not isinstance(case, dict):
                 errors.append("repo: evals/cases.json contains a non-object case")
                 continue
-            for field in ("id", "title", "category", "status", "expected", "must_not", "grader"):
+            for field in ("id", "title", "category", "status", "expected", "must_not", "grader", "fixture"):
                 if not case.get(field):
                     errors.append(f"repo: eval case {case.get('id','?')} missing {field}")
+            fixture = str(case.get("fixture", ""))
+            if fixture and not (A.REPO / fixture).exists():
+                errors.append(f"repo: eval case {case.get('id')} fixture missing: {fixture}")
+            grader = case.get("grader", {})
+            if isinstance(grader, dict):
+                ref = str(grader.get("rubric_ref", ""))
+                if "#" in ref:
+                    anchor = ref.split("#", 1)[1]
+                    if anchor not in anchors:
+                        errors.append(f"repo: eval case {case.get('id')} rubric anchor missing: {ref}")
+
+    if (A.REPO / "AGENTS.md").is_file() and skill_entry.is_file():
+        root_text = A.read_text(A.REPO / "AGENTS.md").lower()
+        skill_text = A.read_text(skill_entry).lower()
+        for phrase in ("read-only", "secrets", "untrusted", "external", "target"):
+            if phrase not in root_text or phrase not in skill_text:
+                errors.append(f"repo: entry parity missing core phrase '{phrase}' in AGENTS.md or SKILL.md")
 
     for path, rel in A.iter_files(A.REPO, skip_prefixes=("evals/fixtures/", "tests/", "skills/agent-architect/", "dist/")):
         if path.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".pdf", ".zip", ".gz"}:
@@ -124,8 +143,9 @@ def check_repo(errors: list[str]) -> None:
         for kind, sample in A.secret_findings(text):
             errors.append(f"repo: possible secret in {rel} ({kind}, {sample})")
         for lineno, line in enumerate(text.splitlines(), start=1):
-            if A.HARDCODED_PATH_RE.search(line):
-                errors.append(f"repo: hardcoded absolute path in {rel}:{lineno}: {line.strip()[:100]}")
+            paths = A.hardcoded_path_findings(line)
+            if paths:
+                errors.append(f"repo: hardcoded absolute path in {rel}:{lineno}: {', '.join(paths)}")
 
     try:
         import export_skill

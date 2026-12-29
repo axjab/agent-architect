@@ -118,7 +118,7 @@
       "title": "OWASP Top 10 for Agentic Applications 2026",
       "publisher": "OWASP Gen AI Security Project — Agentic Security Initiative",
       "url": "https://genai.owasp.org/top-10-for-agentic-applications-2026",
-      "date": "December 2025",
+      "date": "December 2025 per PDF cover; page metadata shows 2026-10-28",
       "checked_at": "2026-12-29",
       "evidence_type": "security framework/community guidance",
       "adopted_practice": "Address agent-specific risks including ASI01 Agent Goal Hijack, tool misuse (ASI02), identity/privilege abuse (ASI03), memory/context poisoning (ASI06) and human-agent trust exploitation; treat frameworks as checklists, verify implementation-specific risk.",

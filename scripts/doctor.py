@@ -18,8 +18,8 @@ def main(argv: list[str]) -> int:
     warns: list[str] = []
     oks: list[str] = []
 
-    if sys.version_info < (3, 10):
-        fails.append(f"Python 3.10+ required; found {sys.version.split()[0]}")
+    if sys.version_info < (3, 10, 12):
+        fails.append(f"Python 3.10.12+ required; found {sys.version.split()[0]}")
     else:
         oks.append(f"Python {sys.version.split()[0]}")
     if shutil.which("git"):

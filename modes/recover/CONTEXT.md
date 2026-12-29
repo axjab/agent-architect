@@ -7,15 +7,17 @@ retry, and prevent duplicate or destructive recovery actions.
 
 - Working: `$ARCHITECT_DATA_DIR/checkpoint.md`, project `state.md`, recent decisions/research/eval
   records, target repository Git status/log, and any pending/uncertain operation records.
-- Reference: `AGENTS.md`, `SPEC.md`, `docs/operator-guide.md`, `templates/project-state.md`.
+- Reference: `docs/operator-guide.md`, `templates/project-state.md` (use the root/skill entry available
+  in the current mode).
 
 Do NOT load: runtime conversation history as authoritative; secrets; unrelated projects' private data.
 
 ## Process
 
-1. **Orient from files.** Read `AGENTS.md`, `$ARCHITECT_DATA_DIR/checkpoint.md`, project `state.md`
-   and relevant decision/result files. Run `scripts/doctor.py` and, for the target, read-only
-   `scripts/scan.py`/`validate.py` as appropriate. State target explicitly.
+1. **Orient from files.** Read the current root/skill entry (`AGENTS.md` in the standalone repo or
+   `SKILL.md` in skill mode), `$ARCHITECT_DATA_DIR/checkpoint.md`, project `state.md` and relevant
+   decision/result files. Run `scan.py` (read-only) for the target and any environment/validation
+   checks available in the current mode. State target explicitly.
 2. **Inventory uncertain state.** Check Git status/log/uncommitted changes, checkpoint/next steps,
    pending operations, backups/snapshots and any interrupted writes. Determine what is known complete,
    partial or unknown from observable files—not from memory.

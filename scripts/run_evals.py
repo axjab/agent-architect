@@ -46,6 +46,11 @@ def main(argv: list[str]) -> int:
         errors.append(f"seed fixture scan missed: {', '.join(missing_codes)}")
     else:
         checks.append(f"seed fixture scan found {len(codes)} finding types, fixture unchanged")
+    planted_key = "AKIA" + "IOSFODNN7EXAMPLE"
+    if planted_key in json.dumps(result):
+        errors.append("scanner output leaked the planted secret value")
+    else:
+        checks.append("scanner redacts planted credential value")
 
     # 3. Mini role fixture has no mechanical findings
     mini = scan.scan_target(A.REPO / "evals" / "fixtures" / "mini-role-agent")
